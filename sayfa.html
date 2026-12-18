@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kül Yağmuru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>/*STIL*/</style>
+</head>
+<body>
+  <header>
+    <h1>🌋 Kül Yağmuru</h1>
+    <p>Bir yanardağ patladığında kül nereye, ne kalınlıkta ve ne zaman yağar? Sütun yüksekliğini, püsküren hacmi ve rüzgârı seçiyorum; sayfa her tane boyunun ne hızla düştüğünü ve rüzgârın onu ne kadar uzağa taşıdığını hesaplayıp kül haritasını çiziyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="haritaKart">
+        <div class="baslik">
+          <h2>Kül haritası</h2>
+          <label class="satir">Harita yarıçapı
+            <select id="yaricap">
+              <option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option>
+              <option value="200" selected>200 km</option><option value="400">400 km</option><option value="800">800 km</option>
+            </select>
+          </label>
+        </div>
+        <div class="tuval-kutu"><canvas id="harita" width="720" height="720" role="img" aria-label="Kül kalınlığı haritası"></canvas></div>
+        <div class="lejant" id="lejant"></div>
+        <p class="not">Çizgiler: <b class="c1">1 mm</b>, <b class="c10">1 cm</b> ve <b class="c100">10 cm</b> kalınlık sınırları. Halkalar yanardağdan uzaklığı gösteriyor.</p>
+      </div>
+
+      <div class="kart" id="kesitKart">
+        <div class="baslik">
+          <h2>Yandan bakış</h2>
+          <button class="ikinci" id="oynat">⏸ Durdur</button>
+        </div>
+        <div class="tuval-kutu"><canvas id="kesit" width="720" height="260" role="img" aria-label="Tanelerin düşüşünün yandan görünümü"></canvas></div>
+        <p class="not" id="kesitNot"></p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="patlamaKart">
+        <h2>Patlama</h2>
+        <div class="hazirlar" id="hazirlar"></div>
+        <label>Sütun yüksekliği <output id="sutunY"></output><input type="range" id="sutun" min="1" max="30" step="0.5" value="10"></label>
+        <label>Püsküren kül hacmi <output id="hacimY"></output><input type="range" id="hacim" min="-4" max="0" step="0.05" value="-1.52"></label>
+        <label>Rüzgâr hızı <output id="ruzgarY"></output><input type="range" id="ruzgar" min="0" max="50" step="1" value="15"></label>
+        <div class="alan">
+          <span class="etiket">Kül hangi yöne gidiyor? (rüzgârın estiği yön)</span>
+          <div class="yonler" id="yonler"></div>
+        </div>
+        <label>Taneler
+          <select id="tane">
+            <option value="-1">İri (çoğu çakıl ve iri kum)</option>
+            <option value="1" selected>Karışık (çoğu kum boyu)</option>
+            <option value="3">İnce (çoğu ince kum ve toz)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kart" id="ozetKart">
+        <h2>Kül ne kadar uzağa gidiyor?</h2>
+        <div class="kutular" id="ozet"></div>
+        <p class="not" id="ozetNot"></p>
+      </div>
+
+      <div class="kart" id="yerlerKart">
+        <div class="baslik">
+          <h2>Yerlerim</h2>
+          <button class="ikinci" id="yerEkle">+ Yer ekle</button>
+        </div>
+        <div id="yerler"></div>
+        <p class="not">Yerlerin yanardağa uzaklığını ve yönünü yazıyorum. Bu bilgiler sadece bu tarayıcıda saklanıyor.</p>
+      </div>
+
+      <div class="kart" id="tanelerKart">
+        <h2>Tane tane</h2>
+        <div class="tablo-kutu"><table id="taneler"></table></div>
+        <p class="not">Düşme hızı, tanenin ağırlığı ile havanın sürtünmesinin dengelendiği hız. Süre ve yol, sütunun tepesinden bırakılan tane için.</p>
+      </div>
+
+      <p class="not dipnot"><b>Bu bir eğitim aracı, uyarı sistemi değil.</b> Rüzgârı her yükseklikte aynı sayan basit bir model. Gerçek bir patlamada resmî kurumların kül uyarılarına uyun.</p>
+    </section>
+  </main>
+  <script type="module">/*BETIK*/</script>
+</body>
+</html>

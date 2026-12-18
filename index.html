@@ -1,0 +1,685 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kül Yağmuru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0; --kirmizi-yazi: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--gold); }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 900px; }
+main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding: 14px 28px 28px; align-items: start; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.not b { color: var(--cream); }
+.dipnot { margin: 0 4px; }
+.baslik { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.baslik h2 { margin: 0; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 8px 13px; cursor: pointer; background: var(--gold); color: var(--ink); }
+button:hover { filter: brightness(1.1); }
+.ikinci { background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+input, select { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; min-width: 0; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+input[type=range] { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--gold); }
+label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); margin-bottom: 12px; }
+label output { color: var(--cream); font-weight: 600; }
+label.satir { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+.alan { margin-bottom: 12px; }
+.etiket { display: block; font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+
+.hazirlar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.hazirlar button { background: var(--ink); color: var(--cream); border: 1px solid var(--border); font-size: 13px; padding: 6px 10px; }
+.hazirlar button.secili { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.yonler { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.yonler button { padding: 7px 0; font-size: 13px; background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+.yonler button.secili { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+.tuval-kutu { position: relative; }
+canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--ink); }
+.lejant { display: flex; align-items: center; gap: 0; margin-top: 10px; font-size: 12px; color: var(--soft); }
+.lejant .serit { flex: 1; height: 12px; border-radius: 99px; margin: 0 8px; }
+.c1 { color: var(--teal); } .c10 { color: var(--green); } .c100 { color: var(--cream); }
+
+.kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kutu { background: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.kutu .s { font-size: 12px; color: var(--soft); }
+.kutu .b { font-size: 24px; font-weight: 800; color: var(--gold); margin-top: 2px; }
+
+.yer { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--ink); }
+.yer .ust { display: grid; grid-template-columns: minmax(0, 1.4fr) 92px 92px 34px; gap: 6px; align-items: center; }
+.yer .ust input, .yer .ust select { width: 100%; }
+.yer .sil { padding: 6px 0; background: none; color: var(--soft); border: 1px solid var(--border); }
+.yer .sonuc { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+.yer .sonuc b { color: var(--gold); }
+.rozet { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 600; margin-right: 6px; color: var(--ink); }
+.r0 { background: var(--border); color: var(--soft); } .r1 { background: var(--soft); } .r2 { background: var(--gold); }
+.r3 { background: var(--orange); } .r4 { background: var(--red); color: var(--cream); } .r5 { background: var(--kirmizi-yazi); }
+.yer .metin { color: var(--soft); font-size: 13px; }
+
+.tablo-kutu { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--soft); font-weight: 600; }
+td .nokta { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px 24px; }
+  header { padding: 18px 16px 4px; }
+  .sol, .sag { display: contents; }
+  #patlamaKart { order: 1; } #haritaKart { order: 2; } #ozetKart { order: 3; } #yerlerKart { order: 4; }
+  #kesitKart { order: 5; } #tanelerKart { order: 6; } .dipnot { order: 7; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 26px; }
+  .yonler { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .yer .ust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
+  .yer .ust .ad { grid-column: 1 / -1; }
+  .kutu .b { font-size: 20px; }
+  .gizle-m { display: none; }
+}
+</style>
+</head>
+<body>
+  <header>
+    <h1>🌋 Kül Yağmuru</h1>
+    <p>Bir yanardağ patladığında kül nereye, ne kalınlıkta ve ne zaman yağar? Sütun yüksekliğini, püsküren hacmi ve rüzgârı seçiyorum; sayfa her tane boyunun ne hızla düştüğünü ve rüzgârın onu ne kadar uzağa taşıdığını hesaplayıp kül haritasını çiziyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="haritaKart">
+        <div class="baslik">
+          <h2>Kül haritası</h2>
+          <label class="satir">Harita yarıçapı
+            <select id="yaricap">
+              <option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option>
+              <option value="200" selected>200 km</option><option value="400">400 km</option><option value="800">800 km</option>
+            </select>
+          </label>
+        </div>
+        <div class="tuval-kutu"><canvas id="harita" width="720" height="720" role="img" aria-label="Kül kalınlığı haritası"></canvas></div>
+        <div class="lejant" id="lejant"></div>
+        <p class="not">Çizgiler: <b class="c1">1 mm</b>, <b class="c10">1 cm</b> ve <b class="c100">10 cm</b> kalınlık sınırları. Halkalar yanardağdan uzaklığı gösteriyor.</p>
+      </div>
+
+      <div class="kart" id="kesitKart">
+        <div class="baslik">
+          <h2>Yandan bakış</h2>
+          <button class="ikinci" id="oynat">⏸ Durdur</button>
+        </div>
+        <div class="tuval-kutu"><canvas id="kesit" width="720" height="260" role="img" aria-label="Tanelerin düşüşünün yandan görünümü"></canvas></div>
+        <p class="not" id="kesitNot"></p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="patlamaKart">
+        <h2>Patlama</h2>
+        <div class="hazirlar" id="hazirlar"></div>
+        <label>Sütun yüksekliği <output id="sutunY"></output><input type="range" id="sutun" min="1" max="30" step="0.5" value="10"></label>
+        <label>Püsküren kül hacmi <output id="hacimY"></output><input type="range" id="hacim" min="-4" max="0" step="0.05" value="-1.52"></label>
+        <label>Rüzgâr hızı <output id="ruzgarY"></output><input type="range" id="ruzgar" min="0" max="50" step="1" value="15"></label>
+        <div class="alan">
+          <span class="etiket">Kül hangi yöne gidiyor? (rüzgârın estiği yön)</span>
+          <div class="yonler" id="yonler"></div>
+        </div>
+        <label>Taneler
+          <select id="tane">
+            <option value="-1">İri (çoğu çakıl ve iri kum)</option>
+            <option value="1" selected>Karışık (çoğu kum boyu)</option>
+            <option value="3">İnce (çoğu ince kum ve toz)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kart" id="ozetKart">
+        <h2>Kül ne kadar uzağa gidiyor?</h2>
+        <div class="kutular" id="ozet"></div>
+        <p class="not" id="ozetNot"></p>
+      </div>
+
+      <div class="kart" id="yerlerKart">
+        <div class="baslik">
+          <h2>Yerlerim</h2>
+          <button class="ikinci" id="yerEkle">+ Yer ekle</button>
+        </div>
+        <div id="yerler"></div>
+        <p class="not">Yerlerin yanardağa uzaklığını ve yönünü yazıyorum. Bu bilgiler sadece bu tarayıcıda saklanıyor.</p>
+      </div>
+
+      <div class="kart" id="tanelerKart">
+        <h2>Tane tane</h2>
+        <div class="tablo-kutu"><table id="taneler"></table></div>
+        <p class="not">Düşme hızı, tanenin ağırlığı ile havanın sürtünmesinin dengelendiği hız. Süre ve yol, sütunun tepesinden bırakılan tane için.</p>
+      </div>
+
+      <p class="not dipnot"><b>Bu bir eğitim aracı, uyarı sistemi değil.</b> Rüzgârı her yükseklikte aynı sayan basit bir model. Gerçek bir patlamada resmî kurumların kül uyarılarına uyun.</p>
+    </section>
+  </main>
+  <script type="module">
+// ---- core.mjs ----
+// Kül Yağmuru — hesap çekirdeği (arayüzden bağımsız, test edilebilir)
+// Basit bir "taşınım + yayılma" modeli: kül, sütunun üst kısmından bırakılır, tane boyuna göre
+// kendi düşme hızıyla iner, inerken rüzgârla sürüklenir ve yavaşça yayılır.
+// Birimler: mesafe km, hız m/s, süre s, hacim m³, kalınlık m (arayüz mm gösterir).
+
+const G = 9.81;
+const HAVA_YOGUNLUGU = 1.0;   // kg/m³, sütun boyunca kaba bir ortalama
+const HAVA_VISKOZITE = 1.8e-5; // Pa·s
+const YAYILMA = 0.004;        // km²/s (= 4000 m²/s) yatay yayılma katsayısı
+const HESAP_ADIMI = 0.25;     // tane boyu sınıflarının aralığı (phi); sık olunca kül izi kesintisiz olur
+const SEVIYE_SAYISI = 10;     // sütunun dörtte birinden tepesine kadar kaç yükseklikten bırakılır
+
+// Hazır patlamalar: Volkanik Patlama İndeksi (VEI) aralıklarının ortasından
+const HAZIRLAR = [
+  { ad: 'Küçük (VEI 2 kadar)', sutun: 4, hacimKm3: 0.003 },
+  { ad: 'Orta (VEI 3 kadar)', sutun: 10, hacimKm3: 0.03 },
+  { ad: 'Büyük (VEI 4 kadar)', sutun: 18, hacimKm3: 0.3 },
+];
+
+const YONLER = [
+  { ad: 'Kuzey', kisa: 'K', aci: 0 }, { ad: 'Kuzeydoğu', kisa: 'KD', aci: 45 },
+  { ad: 'Doğu', kisa: 'D', aci: 90 }, { ad: 'Güneydoğu', kisa: 'GD', aci: 135 },
+  { ad: 'Güney', kisa: 'G', aci: 180 }, { ad: 'Güneybatı', kisa: 'GB', aci: 225 },
+  { ad: 'Batı', kisa: 'B', aci: 270 }, { ad: 'Kuzeybatı', kisa: 'KB', aci: 315 },
+];
+
+// Kaba etki kılavuzu (kalınlık mm, alt sınır)
+const ETKILER = [
+  { mm: 100, ad: 'Çok ağır', metin: 'Zayıf çatılar çökebilir, ıslak kül çok daha ağırdır. Ulaşım ve elektrik büyük ölçüde durur.' },
+  { mm: 10, ad: 'Ağır', metin: 'Yollar ve havalimanları kapanabilir, elektrik ve su aksayabilir, bitkiler zarar görür.' },
+  { mm: 1, ad: 'Belirgin', metin: 'Yollar kayganlaşır, yol çizgileri kaybolur, görüş düşer. Çatı ve oluk temizliği gerekir.' },
+  { mm: 0.1, ad: 'Hafif', metin: 'Arabalar ve pencereler tozlanır. Solunum hassasiyeti olanlar maske takmalı.' },
+  { mm: 0.01, ad: 'İz', metin: 'Gözle zor fark edilen ince bir toz; havada kül kokusu olabilir.' },
+];
+function etki(mm) {
+  return ETKILER.find(e => mm >= e.mm) || { mm: 0, ad: 'Yok', metin: 'Bu modele göre buraya kayda değer kül düşmüyor.' };
+}
+
+// ---------- Tek tanenin düşme hızı ----------
+// Sürükleme katsayısı (küre): Schiller–Naumann, Re > 1000 için 0,44
+function surukleme(Re) {
+  return Re < 1000 ? (24 / Re) * (1 + 0.15 * Re ** 0.687) : 0.44;
+}
+// Ağırlık = sürükleme dengesinde son hız (m/s). d: çap (mm), rho: tane yoğunluğu (kg/m³)
+function dusmeHizi(dMm, rho, rhoA = HAVA_YOGUNLUGU, mu = HAVA_VISKOZITE) {
+  const d = dMm / 1000;
+  const hedef = (4 * G * d * (rho - rhoA)) / (3 * rhoA); // v² · Cd(Re) bu değere eşit olmalı
+  if (hedef <= 0) return 0;
+  const f = v => v * v * surukleme((rhoA * v * d) / mu) - hedef; // v ile artan
+  let a = 0, b = 1;
+  while (f(b) < 0) b *= 2;
+  for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (f(m) < 0) a = m; else b = m; }
+  return (a + b) / 2;
+}
+const stokesHizi = (dMm, rho, rhoA = HAVA_YOGUNLUGU, mu = HAVA_VISKOZITE) => ((rho - rhoA) * G * (dMm / 1000) ** 2) / (18 * mu);
+
+// İri, köpüklü taneler daha hafiftir: 2 mm üstü 1000, 1/16 mm altı 2500 kg/m³, arada doğrusal (phi ölçeğinde)
+function taneYogunlugu(phi) {
+  if (phi <= -1) return 1000;
+  if (phi >= 4) return 2500;
+  return 1000 + ((phi + 1) / 5) * 1500;
+}
+const phiCap = phi => 2 ** -phi; // mm
+function taneAdi(dMm) {
+  if (dMm >= 2) return 'Lapilli (çakıl)';
+  if (dMm >= 0.0625) return 'İri kül (kum)';
+  return 'İnce kül (toz)';
+}
+
+// ---------- Tane boyu dağılımı ----------
+// phi = -log2(çap mm): -3 (8 mm) … 6 (1/64 mm). adim: sınıf aralığı (hesapta 0,25; tabloda 1)
+function phiListesi(adim = 1) {
+  const l = [];
+  for (let k = 0; k <= Math.round(9 / adim); k++) l.push(-3 + k * adim);
+  return l;
+}
+function taneSiniflari(medyanPhi = 1, sapma = 1.5, adim = 1) {
+  const philer = phiListesi(adim);
+  const ham = philer.map(phi => Math.exp(-((phi - medyanPhi) ** 2) / (2 * sapma * sapma)));
+  const top = ham.reduce((a, b) => a + b, 0);
+  return philer.map((phi, i) => {
+    const dMm = phiCap(phi), rho = taneYogunlugu(phi);
+    return { phi, dMm, ad: taneAdi(dMm), rho, oran: ham[i] / top, hiz: dusmeHizi(dMm, rho) };
+  });
+}
+
+// ---------- Kaynaklar: her sınıf × her bırakma yüksekliği bir "kül lekesi" ----------
+function birimVektor(aci) {
+  const r = (aci * Math.PI) / 180;
+  return { x: Math.sin(r), y: Math.cos(r) };
+}
+function kaynaklar(p) {
+  const { sutun, hacimKm3, ruzgar, yon, medyanPhi = 1, sapma = 1.5 } = p;
+  const V = hacimKm3 * 1e9; // m³
+  const u = birimVektor(yon);
+  const s0 = Math.max(1, 0.2 * sutun); // sütun / şemsiye bulutunun başlangıç genişliği (km)
+  const liste = [];
+  for (const sinif of taneSiniflari(medyanPhi, sapma, HESAP_ADIMI)) {
+    for (let k = 0; k < SEVIYE_SAYISI; k++) {
+      const z = sutun * (0.25 + (0.75 * (k + 0.5)) / SEVIYE_SAYISI); // sütunun üst dörtte üçünde eşit aralıklı
+      const t = (z * 1000) / sinif.hiz;  // s
+      const yol = (ruzgar * t) / 1000;   // km
+      liste.push({
+        phi: sinif.phi, hacim: (V * sinif.oran) / SEVIYE_SAYISI, t,
+        x: u.x * yol, y: u.y * yol, sigma: Math.sqrt(s0 * s0 + 2 * YAYILMA * t),
+      });
+    }
+  }
+  return liste;
+}
+
+// Bir noktadaki kalınlık (m). Hacim / alan; Gauss yoğunluğu 1/km² → 1/m² için 1e6'ya böl
+function kalinlik(kay, x, y) {
+  let top = 0;
+  for (const k of kay) {
+    const dx = x - k.x, dy = y - k.y, s2 = k.sigma * k.sigma;
+    const e = (dx * dx + dy * dy) / (2 * s2);
+    if (e > 40) continue;
+    top += (k.hacim * Math.exp(-e)) / (2 * Math.PI * s2);
+  }
+  return top / 1e6;
+}
+// Noktaya en çok katkı veren tane sınıfı
+function baskinTane(kay, x, y) {
+  const pay = new Map();
+  for (const k of kay) {
+    const dx = x - k.x, dy = y - k.y, s2 = k.sigma * k.sigma;
+    const e = (dx * dx + dy * dy) / (2 * s2);
+    if (e > 40) continue;
+    const phi = Math.round(k.phi); // tablodaki tam sınıflara topla
+    pay.set(phi, (pay.get(phi) || 0) + (k.hacim * Math.exp(-e)) / s2);
+  }
+  let en = null, enD = 0;
+  for (const [phi, v] of pay) if (v > enD) { en = phi; enD = v; }
+  return en;
+}
+
+function izgara(kay, yaricap, n) {
+  const h = (2 * yaricap) / n, d = new Float64Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    d[j * n + i] = kalinlik(kay, -yaricap + (i + 0.5) * h, yaricap - (j + 0.5) * h);
+  }
+  return { n, h, d };
+}
+
+// Hata fonksiyonu (Abramowitz–Stegun 7.1.26, hata < 1,5e-7)
+function erf(x) {
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return s * y;
+}
+// Kare haritanın (±R km) dışına düşen hacim payı
+function disariPayi(kay, R) {
+  let V = 0, ic = 0;
+  for (const k of kay) {
+    const c = k.sigma * Math.SQRT2;
+    const px = (erf((R - k.x) / c) - erf((-R - k.x) / c)) / 2;
+    const py = (erf((R - k.y) / c) - erf((-R - k.y) / c)) / 2;
+    V += k.hacim; ic += k.hacim * px * py;
+  }
+  return V ? 1 - ic / V : 0;
+}
+
+// Rüzgâr ekseni boyunca, kalınlığın eşiği (mm) aştığı en uzak mesafe (km). Hiç aşmazsa null
+function menzil(kay, yon, esikMm, enCok = 2000) {
+  const u = birimVektor(yon);
+  let son = null;
+  for (let r = 0; r <= enCok; r += r < 50 ? 0.25 : r < 300 ? 1 : 4) {
+    if (kalinlik(kay, u.x * r, u.y * r) * 1000 >= esikMm) son = r;
+  }
+  return son;
+}
+
+// Bir yer için: kalınlık, etki, ilk külün varış süresi
+function yerBilgisi(p, kay, mesafe, yerYon) {
+  const u = birimVektor(yerYon);
+  const x = u.x * mesafe, y = u.y * mesafe;
+  const mm = kalinlik(kay, x, y) * 1000;
+  const r = birimVektor(p.yon);
+  const ileri = x * r.x + y * r.y; // rüzgâr yönündeki mesafe bileşeni (km)
+  // Buraya düşen kül, buraya rüzgâr hızıyla taşınır: süre ≈ rüzgâr yönündeki mesafe / hız
+  const varisSaat = p.ruzgar > 0 && ileri > 0 && mm >= 0.01 ? (ileri * 1000) / p.ruzgar / 3600 : null;
+  return { mm, etki: etki(mm), varisSaat, baskin: mm >= 0.01 ? baskinTane(kay, x, y) : null };
+}
+
+function ozet(p, kay, R) {
+  return {
+    m1: menzil(kay, p.yon, 1), m10: menzil(kay, p.yon, 10), m100: menzil(kay, p.yon, 100),
+    disari: disariPayi(kay, R),
+  };
+}
+
+// ---- app.mjs ----
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'kul-yagmuru-v1';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sayi = (x, k = 0) => x.toLocaleString('tr-TR', { maximumFractionDigits: k });
+const anlamli = (x, k = 2) => x.toLocaleString('tr-TR', { maximumSignificantDigits: k });
+
+function kalinlikYaz(mm) {
+  if (mm >= 1000) return sayi(mm / 1000, 1) + ' m';
+  if (mm >= 10) return sayi(mm / 10, 1) + ' cm';
+  if (mm >= 1) return sayi(mm, 1) + ' mm';
+  return sayi(mm, 2) + ' mm';
+}
+function sureYaz(s) {
+  if (s < 60) return sayi(s) + ' sn';
+  if (s < 3600) return sayi(s / 60) + ' dk';
+  if (s < 86400) { const sa = Math.floor(s / 3600), dk = Math.round((s % 3600) / 60); return dk ? `${sa} sa ${dk} dk` : `${sa} sa`; }
+  return sayi(s / 86400, 1) + ' gün';
+}
+function hacimYaz(km3) {
+  const m3 = km3 * 1e9;
+  const alt = m3 >= 1e9 ? anlamli(m3 / 1e9) + ' milyar m³' : m3 >= 1e6 ? anlamli(m3 / 1e6) + ' milyon m³' : anlamli(m3 / 1e3) + ' bin m³';
+  return `${anlamli(km3)} km³ (${alt})`;
+}
+const yonAdi = aci => YONLER.find(y => y.aci === aci)?.ad ?? `${aci}°`;
+const taneRenk = dMm => (dMm >= 2 ? '#ff8a3d' : dMm >= 0.0625 ? '#ffcf3a' : '#fff1d2');
+
+// ---------- Durum ----------
+const VARSAYILAN = {
+  sutun: 10, hacimLog: Math.log10(0.03), ruzgar: 15, yon: 90, medyanPhi: 1, yaricap: 200,
+  yerler: [
+    { ad: 'Benim kasabam', mesafe: 30, yon: 90 },
+    { ad: 'Komşu şehir', mesafe: 120, yon: 90 },
+    { ad: 'Rüzgâr arkasındaki köy', mesafe: 25, yon: 270 },
+  ],
+};
+let d = structuredClone(VARSAYILAN);
+try {
+  const k = JSON.parse(localStorage.getItem(ANAHTAR));
+  if (k && typeof k === 'object') d = { ...d, ...k, yerler: Array.isArray(k.yerler) ? k.yerler : d.yerler };
+} catch { /* bozuk kayıt: yok say */ }
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(d)); } catch { /* gizli pencere vb. */ } };
+const params = () => ({ sutun: d.sutun, hacimKm3: 10 ** d.hacimLog, ruzgar: d.ruzgar, yon: d.yon, medyanPhi: d.medyanPhi, sapma: 1.5 });
+let kay = [], sinif = [];
+
+// ---------- Girdiler ----------
+$('hazirlar').innerHTML = HAZIRLAR.map((h, i) => `<button data-h="${i}">${h.ad}</button>`).join('');
+$('hazirlar').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const h = HAZIRLAR[+b.dataset.h];
+  d.sutun = h.sutun; d.hacimLog = Math.log10(h.hacimKm3);
+  girdileriYaz(); guncelle();
+});
+$('yonler').innerHTML = YONLER.map(y => `<button data-y="${y.aci}" title="${y.ad}">${y.kisa}</button>`).join('');
+$('yonler').addEventListener('click', e => {
+  const b = e.target.closest('[data-y]'); if (!b) return;
+  d.yon = +b.dataset.y; girdileriYaz(); guncelle();
+});
+function girdileriYaz() {
+  $('sutun').value = d.sutun; $('hacim').value = d.hacimLog; $('ruzgar').value = d.ruzgar;
+  $('tane').value = String(d.medyanPhi); $('yaricap').value = String(d.yaricap);
+  $('sutunY').textContent = sayi(d.sutun, 1) + ' km';
+  $('hacimY').textContent = hacimYaz(10 ** d.hacimLog);
+  $('ruzgarY').textContent = `${d.ruzgar} m/s (saatte ${sayi(d.ruzgar * 3.6)} km)`;
+  document.querySelectorAll('[data-y]').forEach(b => b.classList.toggle('secili', +b.dataset.y === d.yon));
+  document.querySelectorAll('[data-h]').forEach(b => {
+    const h = HAZIRLAR[+b.dataset.h];
+    b.classList.toggle('secili', h.sutun === d.sutun && Math.abs(Math.log10(h.hacimKm3) - d.hacimLog) < 0.01);
+  });
+}
+for (const [id, alan, cevir] of [['sutun', 'sutun', Number], ['hacim', 'hacimLog', Number], ['ruzgar', 'ruzgar', Number], ['tane', 'medyanPhi', Number], ['yaricap', 'yaricap', Number]]) {
+  $(id).addEventListener('input', () => { d[alan] = cevir($(id).value); girdileriYaz(); guncelle(); });
+}
+
+// ---------- Harita ----------
+const DURAKLAR = [[0, [58, 26, 30]], [0.3, [200, 50, 43]], [0.55, [255, 138, 61]], [0.8, [255, 207, 58]], [1, [255, 241, 210]]];
+function renk(mm) {
+  const t = Math.min(1, Math.max(0, (Math.log10(mm) + 2) / 5)); // 0,01 mm … 1000 mm
+  for (let i = 1; i < DURAKLAR.length; i++) {
+    const [t1, c1] = DURAKLAR[i];
+    if (t <= t1) {
+      const [t0, c0] = DURAKLAR[i - 1], f = (t - t0) / (t1 - t0);
+      return c0.map((v, k) => Math.round(v + (c1[k] - v) * f));
+    }
+  }
+  return DURAKLAR.at(-1)[1];
+}
+$('lejant').innerHTML = `<span>0,01 mm</span><span class="serit" style="background:linear-gradient(90deg,${[0.01, 0.1, 1, 10, 100, 1000].map(m => `rgb(${renk(m)})`).join(',')})"></span><span>1 m</span>`;
+
+const kucuk = document.createElement('canvas');
+function haritaCiz() {
+  const cv = $('harita'), c = cv.getContext('2d'), W = cv.width, R = d.yaricap, n = 160;
+  const iz = izgara(kay, R, n);
+  kucuk.width = n; kucuk.height = n;
+  const kc = kucuk.getContext('2d'), img = kc.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) {
+    const mm = iz.d[i] * 1000;
+    if (mm < 0.01) { img.data[i * 4 + 3] = 0; continue; }
+    const [r, g, b] = renk(mm);
+    img.data.set([r, g, b, 255], i * 4);
+  }
+  kc.putImageData(img, 0, 0);
+  c.fillStyle = '#0d0709'; c.fillRect(0, 0, W, W);
+  c.imageSmoothingEnabled = true; c.drawImage(kucuk, 0, 0, W, W);
+  // Kalınlık sınırları (kareler yürüyüşü: her hücrede eşiği kesen kenarları birleştir)
+  const hc = W / n, lg = v => Math.log10(Math.max(v, 1e-15));
+  const KENAR = { 1: ['L', 'B'], 2: ['B', 'R'], 3: ['L', 'R'], 4: ['T', 'R'], 5: ['T', 'R', 'L', 'B'], 6: ['T', 'B'], 7: ['L', 'T'],
+    8: ['L', 'T'], 9: ['T', 'B'], 10: ['L', 'T', 'B', 'R'], 11: ['T', 'R'], 12: ['L', 'R'], 13: ['B', 'R'], 14: ['L', 'B'] };
+  c.lineWidth = 2.5; c.lineJoin = 'round';
+  for (const [esik, r] of [[1, '#5fd7ff'], [10, '#5fcf7a'], [100, '#fff1d2']]) {
+    const L = lg(esik / 1000);
+    c.strokeStyle = r; c.beginPath();
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const a = lg(iz.d[j * n + i]), b = lg(iz.d[j * n + i + 1]), cc = lg(iz.d[(j + 1) * n + i + 1]), dd = lg(iz.d[(j + 1) * n + i]);
+      const k = (a >= L ? 8 : 0) | (b >= L ? 4 : 0) | (cc >= L ? 2 : 0) | (dd >= L ? 1 : 0);
+      const e = KENAR[k]; if (!e) continue;
+      const f = (u, v) => (L - u) / (v - u);
+      const nokta = ad => ad === 'T' ? [i + f(a, b), j] : ad === 'R' ? [i + 1, j + f(b, cc)] : ad === 'B' ? [i + f(dd, cc), j + 1] : [i, j + f(a, dd)];
+      for (let m = 0; m < e.length; m += 2) {
+        const [x1, y1] = nokta(e[m]), [x2, y2] = nokta(e[m + 1]);
+        c.moveTo((x1 + 0.5) * hc, (y1 + 0.5) * hc); c.lineTo((x2 + 0.5) * hc, (y2 + 0.5) * hc);
+      }
+    }
+    c.stroke();
+  }
+  const px = km => W / 2 + (km / R) * (W / 2), py = km => W / 2 - (km / R) * (W / 2);
+  // Halkalar
+  c.strokeStyle = 'rgba(201,185,160,.35)'; c.fillStyle = '#c9b9a0'; c.lineWidth = 1; c.font = '600 15px Rubik, system-ui';
+  c.setLineDash([4, 6]);
+  for (const f of [0.25, 0.5, 0.75, 1]) {
+    c.beginPath(); c.arc(W / 2, W / 2, (f * W) / 2 - (f === 1 ? 2 : 0), 0, Math.PI * 2); c.stroke();
+    c.fillText(`${sayi(R * f)} km`, W / 2 + 6, W / 2 - (f * W) / 2 + (f === 1 ? 20 : 16));
+  }
+  c.setLineDash([]);
+  // Yanardağ
+  c.fillStyle = '#c8322b'; c.strokeStyle = '#fff1d2'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(W / 2, W / 2 - 11); c.lineTo(W / 2 + 11, W / 2 + 8); c.lineTo(W / 2 - 11, W / 2 + 8); c.closePath(); c.fill(); c.stroke();
+  // Yerler
+  c.font = '600 16px Rubik, system-ui';
+  for (const y of d.yerler) {
+    const u = birimVektor(y.yon), x = px(u.x * y.mesafe), z = py(u.y * y.mesafe);
+    if (!(y.mesafe >= 0) || x < 0 || x > W || z < 0 || z > W) continue;
+    c.fillStyle = '#5fd7ff'; c.strokeStyle = '#0d0709'; c.lineWidth = 3;
+    c.beginPath(); c.arc(x, z, 6, 0, Math.PI * 2); c.stroke(); c.fill();
+    const t = y.ad || 'Yer', tw = c.measureText(t).width, sol = x < W / 2 - 1;
+    const tx = Math.min(W - tw - 6, Math.max(6, sol ? x - 10 - tw : x + 10));
+    c.strokeText(t, tx, z - 8); c.fillStyle = '#fff1d2'; c.fillText(t, tx, z - 8);
+  }
+  // Kuzey ve rüzgâr okları
+  c.fillStyle = '#fff1d2'; c.font = '800 18px Rubik, system-ui'; c.fillText('K', 24, 30);
+  c.strokeStyle = '#fff1d2'; c.lineWidth = 2; c.beginPath(); c.moveTo(30, 62); c.lineTo(30, 38); c.lineTo(25, 46); c.moveTo(30, 38); c.lineTo(35, 46); c.stroke();
+  const u = birimVektor(d.yon), ox = W - 64, oy = W - 64;
+  c.fillStyle = 'rgba(13,7,9,.75)'; c.beginPath(); c.arc(ox, oy, 44, 0, Math.PI * 2); c.fill();
+  if (d.ruzgar > 0) {
+    c.strokeStyle = '#ffcf3a'; c.lineWidth = 4; c.beginPath();
+    const ax = ox + u.x * 26, ay = oy - u.y * 26;
+    c.moveTo(ox - u.x * 26, oy + u.y * 26); c.lineTo(ax, ay); c.stroke();
+    const a = Math.atan2(-u.y, u.x);
+    c.fillStyle = '#ffcf3a'; c.beginPath(); c.moveTo(ax + Math.cos(a) * 6, ay + Math.sin(a) * 6);
+    c.lineTo(ax + Math.cos(a + 2.5) * 14, ay + Math.sin(a + 2.5) * 14); c.lineTo(ax + Math.cos(a - 2.5) * 14, ay + Math.sin(a - 2.5) * 14); c.fill();
+  }
+  c.fillStyle = '#fff1d2'; c.font = '600 13px Rubik, system-ui'; c.textAlign = 'center';
+  c.fillText(d.ruzgar > 0 ? `${d.ruzgar} m/s` : 'rüzgâr yok', ox, oy + 62 > W ? oy + 40 : oy + 62);
+  c.textAlign = 'left';
+}
+
+// ---------- Özet ----------
+function ozetCiz() {
+  const R = d.yaricap, m = e => menzil(kay, d.yon, e);
+  const kutu = (s, km) => `<div class="kutu"><div class="s">${s}</div><div class="b">${km === null ? 'ulaşmıyor' : km < 1 ? '1 km içinde' : sayi(km) + ' km'}</div></div>`;
+  const dis = disariPayi(kay, R);
+  $('ozet').innerHTML = kutu('1 mm kül şuraya kadar', m(1)) + kutu('1 cm kül şuraya kadar', m(10)) + kutu('10 cm kül şuraya kadar', m(100))
+    + `<div class="kutu"><div class="s">Haritanın dışına giden kül</div><div class="b">%${sayi(dis * 100, dis < 0.1 ? 1 : 0)}</div></div>`;
+  $('ozetNot').innerHTML = d.ruzgar > 0
+    ? `Mesafeler kül bulutunun ${yonAdi(d.yon).toLocaleLowerCase('tr')} yönündeki ekseni boyunca. Rüzgâr ${d.ruzgar} m/s iken kül bir saatte <b>${sayi(d.ruzgar * 3.6)} km</b> yol alıyor.`
+    : 'Rüzgâr yokken kül yanardağın çevresine her yöne eşit yağıyor.';
+}
+
+// ---------- Yerler ----------
+function yerlerKur() {
+  $('yerler').innerHTML = d.yerler.map((y, i) => `<div class="yer" data-i="${i}">
+    <div class="ust">
+      <input class="ad" data-a="ad" value="${esc(y.ad)}" maxlength="40" aria-label="Yerin adı">
+      <input type="number" data-a="mesafe" value="${y.mesafe}" min="0" max="5000" step="1" aria-label="Uzaklık (km)" title="Uzaklık (km)">
+      <select data-a="yon" aria-label="Yanardağa göre yönü">${YONLER.map(o => `<option value="${o.aci}"${o.aci === y.yon ? ' selected' : ''}>${o.ad}</option>`).join('')}</select>
+      <button class="sil" data-sil="${i}" aria-label="Sil">✕</button>
+    </div>
+    <div class="sonuc"></div></div>`).join('') || '<p class="not">Henüz yer yok.</p>';
+  yerSonuclari();
+}
+function yerSonuclari() {
+  const p = params();
+  document.querySelectorAll('.yer').forEach(el => {
+    const y = d.yerler[+el.dataset.i];
+    const s = el.querySelector('.sonuc');
+    if (!(y.mesafe >= 0)) { s.innerHTML = '<span class="metin">Uzaklığı km olarak yaz.</span>'; return; }
+    const b = yerBilgisi(p, kay, y.mesafe, y.yon);
+    const sev = ['Yok', 'İz', 'Hafif', 'Belirgin', 'Ağır', 'Çok ağır'].indexOf(b.etki.ad);
+    const parca = [`<span class="rozet r${sev}">${b.etki.ad}</span>`];
+    if (b.mm >= 0.01) parca.push(`<b>${kalinlikYaz(b.mm)}</b> kül`);
+    if (b.varisSaat !== null) parca.push(`ilk kül yaklaşık <b>${sureYaz(b.varisSaat * 3600)}</b> sonra`);
+    if (b.baskin !== null) parca.push(`çoğu ${taneAdi(phiCap(b.baskin)).toLocaleLowerCase('tr')}, ${anlamli(phiCap(b.baskin))} mm`);
+    s.innerHTML = parca.join(' · ') + `<div class="metin">${b.etki.metin}</div>`;
+  });
+}
+$('yerler').addEventListener('input', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const y = d.yerler[+el.closest('.yer').dataset.i], a = el.dataset.a;
+  y[a] = a === 'ad' ? el.value : el.value === '' ? NaN : Number(el.value);
+  kaydet(); yerSonuclari(); haritaCiz();
+});
+$('yerler').addEventListener('click', e => {
+  const b = e.target.closest('[data-sil]'); if (!b) return;
+  d.yerler.splice(+b.dataset.sil, 1); kaydet(); yerlerKur(); haritaCiz();
+});
+$('yerEkle').addEventListener('click', () => {
+  d.yerler.push({ ad: `Yer ${d.yerler.length + 1}`, mesafe: 50, yon: d.yon }); kaydet(); yerlerKur(); haritaCiz();
+  const son = document.querySelector('.yer:last-child .ad'); son?.focus(); son?.select();
+});
+
+// ---------- Tane tablosu ----------
+function tanelerCiz() {
+  const satir = sinif.filter(s => s.oran >= 0.001).map(s => {
+    const t = (d.sutun * 1000) / s.hiz;
+    return `<tr><td><span class="nokta" style="background:${taneRenk(s.dMm)}"></span>${s.ad}</td><td>${anlamli(s.dMm)} mm</td><td>%${sayi(s.oran * 100, s.oran < 0.01 ? 1 : 0)}</td>
+      <td>${s.hiz >= 1 ? sayi(s.hiz, 1) : anlamli(s.hiz)} m/s</td><td>${sureYaz(t)}</td><td>${sayi((d.ruzgar * t) / 1000)} km</td></tr>`;
+  }).join('');
+  $('taneler').innerHTML = `<thead><tr><th>Tane</th><th>Boyu</th><th>Payı</th><th>Düşme hızı</th><th>Düşme süresi</th><th>Rüzgârla yol</th></tr></thead><tbody>${satir}</tbody>`;
+}
+
+// ---------- Yandan bakış ----------
+let parcalar = [], zemin = new Float64Array(120), oynuyor = !matchMedia('(prefers-reduced-motion: reduce)').matches, hizCarpani = 1, sonZaman = 0;
+function kesitSifirla() {
+  parcalar = []; zemin = new Float64Array(120);
+  const orta = sinif.reduce((a, b) => (b.oran > a.oran ? b : a));
+  hizCarpani = Math.min(3000, Math.max(60, (d.sutun * 1000) / orta.hiz / 5)); // ortanca tane tepeden 5 saniyede insin
+  $('kesitNot').innerHTML = `Animasyonda 1 saniye yaklaşık <b>${sureYaz(hizCarpani)}</b>. <span style="color:#ff8a3d">●</span> çakıl, <span style="color:#ffcf3a">●</span> iri kül, <span style="color:#fff1d2">●</span> ince kül. Yatay eksen rüzgâr yönünde ${sayi(d.yaricap)} km, dikey eksen ${sayi(d.sutun * 1.15, 1)} km.`;
+  $('oynat').textContent = oynuyor ? '⏸ Durdur' : '▶ Oynat';
+}
+function kesitAdim(dt) {
+  const R = d.yaricap, H = d.sutun, kum = [];
+  let t = 0; for (const s of sinif) kum.push((t += s.oran));
+  const yeni = Math.min(40, Math.round(dt * 260));
+  for (let i = 0; i < yeni && parcalar.length < 1400; i++) {
+    const r = Math.random(), s = sinif[kum.findIndex(k => r <= k)] || sinif.at(-1);
+    parcalar.push({ x: (Math.random() - 0.5) * Math.max(1, 0.2 * H), z: H * (0.25 + 0.75 * Math.random()), s });
+  }
+  const sim = dt * hizCarpani;
+  parcalar = parcalar.filter(p => {
+    p.x += (d.ruzgar * sim) / 1000; p.z -= (p.s.hiz * sim) / 1000;
+    if (p.z <= 0) {
+      const b = Math.floor(((p.x + 0.05 * R) / (1.05 * R)) * zemin.length);
+      if (b >= 0 && b < zemin.length) zemin[b] += p.s.dMm ** 1.5;
+      return false;
+    }
+    return p.x < R * 1.02 && p.x > -0.06 * R;
+  });
+}
+function kesitCiz() {
+  const cv = $('kesit'), c = cv.getContext('2d'), W = cv.width, Hc = cv.height, R = d.yaricap, H = d.sutun;
+  const zem = Hc - 26, X = km => ((km + 0.05 * R) / (1.05 * R)) * W, Z = km => zem - (km / (H * 1.15)) * (zem - 10);
+  c.fillStyle = '#0d0709'; c.fillRect(0, 0, W, Hc);
+  // Sütun
+  const g = c.createLinearGradient(0, Z(H), 0, zem);
+  g.addColorStop(0, 'rgba(201,185,160,.55)'); g.addColorStop(1, 'rgba(201,185,160,.15)');
+  c.fillStyle = g; c.beginPath();
+  const gen = Math.max(4, (X(Math.max(1, 0.2 * H) / 2) - X(0)));
+  c.moveTo(X(0) - 6, zem); c.lineTo(X(0) - gen, Z(H)); c.lineTo(X(0) + gen + (d.ruzgar > 0 ? 14 : 0), Z(H)); c.lineTo(X(0) + 6, zem); c.fill();
+  // Zemindeki birikinti
+  const enb = Math.max(...zemin, 1e-9);
+  c.fillStyle = '#c9b9a0';
+  zemin.forEach((v, i) => { if (v > 0) { const h = Math.sqrt(v / enb) * 22; c.fillRect((i / zemin.length) * W, zem - h, W / zemin.length + 0.5, h); } });
+  // Taneler
+  for (const p of parcalar) {
+    c.fillStyle = taneRenk(p.s.dMm);
+    const r = p.s.dMm >= 2 ? 2.6 : p.s.dMm >= 0.0625 ? 1.8 : 1.2;
+    c.fillRect(X(p.x) - r / 2, Z(p.z) - r / 2, r, r);
+  }
+  // Zemin, yanardağ, ölçek
+  c.fillStyle = '#3a1a1e'; c.fillRect(0, zem, W, Hc - zem);
+  c.fillStyle = '#c8322b'; c.beginPath(); c.moveTo(X(0) - 18, zem); c.lineTo(X(0) - 5, zem - 12); c.lineTo(X(0) + 5, zem - 12); c.lineTo(X(0) + 18, zem); c.fill();
+  c.fillStyle = '#c9b9a0'; c.font = '600 12px Rubik, system-ui';
+  for (const f of [0.25, 0.5, 0.75, 1]) { const x = X(R * f); c.fillRect(x, zem, 1, 5); c.fillText(`${sayi(R * f)} km`, Math.min(W - 48, x - 14), Hc - 6); }
+  c.fillText(`${sayi(H, 1)} km`, X(0) + gen + 20, Z(H) + 4);
+  if (d.ruzgar > 0) { c.fillStyle = '#ffcf3a'; c.fillText(`rüzgâr → ${d.ruzgar} m/s`, W - 130, 18); }
+}
+function dongu(z) {
+  const dt = Math.min(0.05, (z - sonZaman) / 1000 || 0); sonZaman = z;
+  if (oynuyor && !document.hidden) { kesitAdim(dt); kesitCiz(); }
+  requestAnimationFrame(dongu);
+}
+$('oynat').addEventListener('click', () => { oynuyor = !oynuyor; $('oynat').textContent = oynuyor ? '⏸ Durdur' : '▶ Oynat'; });
+
+// ---------- Hepsini güncelle ----------
+let bekleyen = 0;
+function guncelle() {
+  kaydet();
+  cancelAnimationFrame(bekleyen);
+  const p = params();
+  kay = kaynaklar(p); sinif = taneSiniflari(p.medyanPhi, p.sapma);
+  ozetCiz(); yerSonuclari(); tanelerCiz(); kesitSifirla();
+  // Harita en ağır çizim: kaydırıcı sürüklenirken her karede bir kez çiz
+  bekleyen = requestAnimationFrame(() => { haritaCiz(); kesitCiz(); });
+}
+
+girdileriYaz();
+{ const p = params(); kay = kaynaklar(p); sinif = taneSiniflari(p.medyanPhi, p.sapma); }
+yerlerKur(); haritaCiz(); ozetCiz(); tanelerCiz(); kesitSifirla();
+// İlk görüntü boş olmasın diye 15 saniyelik akışı önceden hesapla
+for (let i = 0; i < 900; i++) kesitAdim(1 / 60);
+kesitCiz();
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>
